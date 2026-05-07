@@ -1,0 +1,484 @@
+@font-face {
+    font-family: 'Montreal Neue';
+    src: url('../fonts/MontrealNeueBold.otf') format('opentype');
+    font-weight: 700;
+}
+
+@font-face {
+    font-family: 'Montreal Neue';
+    src: url('../fonts/MontrealNeueItalic.otf') format('opentype');
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Montreal Neue';
+    src: url('../fonts/MontrealNeueRegular.otf') format('opentype');
+    font-weight: 400;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #000000;
+    font-family: 'Montreal Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #ffffff;
+    padding: 20px;
+}
+
+.container {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 2.5em;
+    color: #00D9FF;
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+.tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.tab-btn {
+    padding: 12px 16px;
+    border: 2px solid transparent;
+    background: transparent;
+    color: #9D4EDD;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.85em;
+    transition: all 0.3s;
+    font-family: 'Montreal Neue', sans-serif;
+}
+
+.tab-btn.active {
+    background: #9D4EDD;
+    color: #000000;
+    border-color: transparent;
+}
+
+.tab-btn:hover {
+    border-color: #00D9FF;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.dashboard-section {
+    margin-bottom: 40px;
+}
+
+.dashboard-section h2 {
+    font-size: 1.3em;
+    margin-bottom: 20px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.card {
+    background: #1a1a2e;
+    border: 2px solid #00D9FF;
+    border-radius: 25px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.card h3 {
+    font-size: 0.8em;
+    color: #00D9FF;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.card-item {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(0, 217, 255, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.card-item-name {
+    font-size: 0.9em;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.card-item-value {
+    font-size: 1em;
+    font-weight: 700;
+    color: #00FF88;
+    font-family: 'Montreal Neue', sans-serif;
+}
+
+.resumen-section {
+    margin-bottom: 40px;
+}
+
+.resumen-section h2 {
+    font-size: 1.1em;
+    margin-bottom: 15px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.resumen-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.resumen-card {
+    border-radius: 25px;
+    padding: 20px;
+    text-align: center;
+    border: 2px solid;
+}
+
+.resumen-card.gasto {
+    background: #1a1a2e;
+    border-color: #FF6B35;
+}
+
+.resumen-card.ingreso {
+    background: #1a1a2e;
+    border-color: #00FF88;
+}
+
+.resumen-card h3 {
+    font-size: 0.75em;
+    opacity: 0.8;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.resumen-card.gasto h3 {
+    color: #FF6B35;
+}
+
+.resumen-card.ingreso h3 {
+    color: #00FF88;
+}
+
+.resumen-card .monto {
+    font-size: 1.8em;
+    font-weight: 700;
+}
+
+.resumen-card.gasto .monto {
+    color: #FF6B35;
+}
+
+.resumen-card.ingreso .monto {
+    color: #00FF88;
+}
+
+.form-section {
+    background: #1a1a2e;
+    border: 2px solid #9D4EDD;
+    border-radius: 25px;
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.form-section h2 {
+    color: #9D4EDD;
+    margin-bottom: 20px;
+    font-size: 1.2em;
+    font-weight: 700;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    color: #9D4EDD;
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-group input,
+.form-group select {
+    padding: 12px;
+    border: 2px solid #9D4EDD;
+    border-radius: 15px;
+    background: #000000;
+    color: #ffffff;
+    font-size: 0.95em;
+    transition: all 0.3s;
+    font-family: 'Montreal Neue', sans-serif;
+}
+
+.form-group input::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #00D9FF;
+    box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+}
+
+.btn-primary {
+    background: transparent;
+    color: #00D9FF;
+    border: 2px solid #00D9FF;
+    padding: 14px 30px;
+    border-radius: 20px;
+    font-size: 0.95em;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'Montreal Neue', sans-serif;
+}
+
+.btn-primary:hover {
+    background: #00D9FF;
+    color: #000000;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 217, 255, 0.4);
+}
+
+.csv-section {
+    background: #1a1a2e;
+    border: 2px solid #00D9FF;
+    border-radius: 25px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.csv-section h3 {
+    color: #00D9FF;
+    margin-bottom: 10px;
+    font-size: 0.95em;
+    font-weight: 700;
+}
+
+.csv-section p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.85em;
+    margin-bottom: 15px;
+}
+
+.csv-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+#csvFile {
+    color: #00D9FF;
+    font-size: 0.85em;
+}
+
+#csvFile::file-selector-button {
+    background: transparent;
+    color: #9D4EDD;
+    border: 2px solid #9D4EDD;
+    padding: 8px 16px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: 700;
+    font-family: 'Montreal Neue', sans-serif;
+}
+
+#csvFile::file-selector-button:hover {
+    background: #9D4EDD;
+    color: #000000;
+}
+
+.btn-import {
+    background: transparent;
+    color: #00D9FF;
+    border: 2px solid #00D9FF;
+    padding: 8px 16px;
+    border-radius: 15px;
+    font-size: 0.85em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Montreal Neue', sans-serif;
+}
+
+.btn-import:hover {
+    background: #00D9FF;
+    color: #000000;
+}
+
+.table-section {
+    margin-top: 30px;
+}
+
+.table-section h2 {
+    color: #00D9FF;
+    margin-bottom: 15px;
+    font-size: 1.1em;
+    font-weight: 700;
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabla th {
+    background: #1a1a2e;
+    padding: 15px;
+    text-align: left;
+    font-weight: 700;
+    color: #00D9FF;
+    border-radius: 15px 15px 0 0;
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #00D9FF;
+}
+
+.tabla td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #00D9FF;
+    color: #ffffff;
+    opacity: 0.8;
+    font-size: 0.95em;
+}
+
+.tabla tr:last-child td {
+    border-bottom: none;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.7em;
+    font-weight: 700;
+}
+
+.badge.gasto {
+    background: #FF6B35;
+    color: #000000;
+}
+
+.badge.ingreso {
+    background: #00FF88;
+    color: #000000;
+}
+
+.monto {
+    font-weight: 700;
+}
+
+.tr-gasto .monto {
+    color: #FF6B35;
+}
+
+.tr-ingreso .monto {
+    color: #00FF88;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* MODAL */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal.hidden {
+    display: none !important;
+}
+
+.modal-content {
+    background: #1a1a2e;
+    border: 2px solid #00D9FF;
+    border-radius: 25px;
+    padding: 25px;
+    max-width: 500px;
+    width: 90%;
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #00D9FF;
+    font-weight: bold;
+}
+
+.modal h2 {
+    color: #9D4EDD;
+    margin-bottom: 20px;
+    font-size: 1.2em;
+}
+
+.btn-accion {
+    background: transparent;
+    border: none;
+    font-size: 1.2em;
+    cursor: pointer;
+    margin: 0 5px;
+    transition: all 0.3s;
+}
+
+.btn-accion:hover {
+    transform: scale(1.3);
+}

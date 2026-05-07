@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 Finanzas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Finanzas</h1>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="cambiarTab('dashboard')">📊 Dashboard</button>
+            <button class="tab-btn" onclick="cambiarTab('agregar')">➕ Agregar</button>
+            <button class="tab-btn" onclick="cambiarTab('graficos')">📈 Gráficos</button>
+            <button class="tab-btn" onclick="cambiarTab('transacciones')">💳 Transacciones</button>
+        </div>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="tab-content active">
+            <div class="dashboard-section">
+                <h2>Dashboard</h2>
+                
+                <div class="card">
+                    <h3>💳 Saldos en Cuentas</h3>
+                    <div id="saldos"></div>
+                </div>
+
+                <div class="card">
+                    <h3>💸 Deuda por Tarjetas</h3>
+                    <div id="deudas"></div>
+                </div>
+            </div>
+
+            <div class="resumen-section">
+                <h2>Resumen General</h2>
+                <div id="resumen" class="resumen-grid"></div>
+            </div>
+        </section>
+
+        <!-- AGREGAR -->
+        <section id="agregar" class="tab-content hidden">
+            <div class="form-section">
+                <h2>Agregar Transacción</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="tipo">
+                            <option value="GASTO">Gasto</option>
+                            <option value="INGRESO">Ingreso</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="categoria">
+                            {% for cat in categorias %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="fecha">
+                    </div>
+                    <div class="form-group">
+                        <label>Monto</label>
+                        <input type="number" id="monto" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tarjeta/Cuenta</label>
+                        <select id="tarjeta">
+                            <optgroup label="Crédito">
+                                {% for t in tarjetas %}
+                                {% if t['tipo'] == 'Credito' %}
+                                <option value="{{ t['id'] }}">{{ t['nombre'] }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </optgroup>
+                            <optgroup label="Débito">
+                                {% for t in tarjetas %}
+                                {% if t['tipo'] == 'Debito' %}
+                                <option value="{{ t['id'] }}">{{ t['nombre'] }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción</label>
+                        <input type="text" id="descripcion" placeholder="Ej: Almuerzo">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="agregarTransaccion()">✅ Agregar</button>
+            </div>
+
+            <div class="csv-section">
+                <h3>📤 Importar Estado de Cuenta (CSV)</h3>
+                <p>Sube tu estado de cuenta. Los movimientos se agregarán automáticamente.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tarjeta del CSV</label>
+                        <select id="csvTarjeta">
+                            <option value="">-- Selecciona tarjeta --</option>
+                            <optgroup label="Crédito">
+                                {% for t in tarjetas %}
+                                {% if t['tipo'] == 'Credito' %}
+                                <option value="{{ t['id'] }}">{{ t['nombre'] }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Archivo CSV</label>
+                        <input type="file" id="csvFile" accept=".csv">
+                    </div>
+                </div>
+                <button class="btn-import" onclick="importarCSV()">📥 Importar</button>
+            </div>
+        </section>
+
+        <!-- GRÁFICOS -->
+        <section id="graficos" class="tab-content hidden">
+            <div class="graficos-section">
+                <h2>Gráficos</h2>
+                <div id="grafico-categorias"></div>
+                <div id="grafico-tendencia" style="margin-top: 40px;"></div>
+            </div>
+        </section>
+
+        <!-- TRANSACCIONES -->
+        <section id="transacciones" class="tab-content hidden">
+            <div class="table-section">
+                <h2>Transacciones Recientes</h2>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Categoría</th>
+                            <th>Monto</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaTransacciones"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL EDITAR -->
+    <div id="modalEditar" class="modal hidden" onclick="if(event.target.id==='modalEditar') cerrarModal()">
+        <div class="modal-content">
+            <span class="modal-close" onclick="cerrarModal()">&times;</span>
+            <h2>Editar Transacción</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Tipo</label>
+                    <select id="editTipo">
+                        <option value="GASTO">Gasto</option>
+                        <option value="INGRESO">Ingreso</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Categoría</label>
+                    <select id="editCategoria">
+                        {% for cat in categorias %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Fecha</label>
+                    <input type="date" id="editFecha">
+                </div>
+                <div class="form-group">
+                    <label>Monto</label>
+                    <input type="number" id="editMonto" placeholder="0.00">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" id="editDescripcion" placeholder="Ej: Almuerzo">
+                </div>
+            </div>
+            <button class="btn-primary" onclick="guardarEdicion()">💾 Guardar</button>
+        </div>
+    </div>
+
+    <script>
+        let transaccionEnEdicion = null;
+        document.getElementById('fecha').valueAsDate = new Date();
+
+        function cambiarTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+                el.classList.add('hidden');
+            });
+            document.getElementById(tab).classList.remove('hidden');
+            document.getElementById(tab).classList.add('active');
+            
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'graficos') cargarGraficos();
+            if (tab === 'transacciones') cargarTransacciones();
+            if (tab === 'dashboard') {
+                cargarSaldos();
+                cargarDeudas();
+                cargarResumen();
+            }
+        }
+
+        function cargarSaldos() {
+            fetch('/api/saldos')
+                .then(r => r.json())
+                .then(data => {
+                    const html = data.map(s => `
+                        <div class="card-item">
+                            <div class="card-item-name">${s.nombre}</div>
+                            <div class="card-item-value">S/ ${s.saldo.toFixed(2)}</div>
+                        </div>
+                    `).join('');
+                    document.getElementById('saldos').innerHTML = html;
+                });
+        }
+
+        function cargarDeudas() {
+            fetch('/api/deudas')
+                .then(r => r.json())
+                .then(data => {
+                    const html = data.map(d => `
+                        <div class="card-item">
+                            <div class="card-item-name">${d.nombre}</div>
+                            <div class="card-item-value">S/ ${d.deuda.toFixed(2)}</div>
+                        </div>
+                    `).join('');
+                    document.getElementById('deudas').innerHTML = html;
+                });
+        }
+
+        function cargarResumen() {
+            fetch('/api/resumen')
+                .then(r => r.json())
+                .then(data => {
+                    const gastos = data.find(d => d.tipo === 'GASTO');
+                    const ingresos = data.find(d => d.tipo === 'INGRESO');
+                    const html = `
+                        <div class="resumen-card gasto">
+                            <h3>Gastos</h3>
+                            <div class="monto">S/ ${gastos ? gastos.total.toFixed(2) : '0.00'}</div>
+                        </div>
+                        <div class="resumen-card ingreso">
+                            <h3>Ingresos</h3>
+                            <div class="monto">S/ ${ingresos ? ingresos.total.toFixed(2) : '0.00'}</div>
+                        </div>
+                    `;
+                    document.getElementById('resumen').innerHTML = html;
+                });
+        }
+
+        function agregarTransaccion() {
+            const data = {
+                fecha: document.getElementById('fecha').value,
+                tipo: document.getElementById('tipo').value,
+                categoria: document.getElementById('categoria').value,
+                descripcion: document.getElementById('descripcion').value,
+                monto: parseFloat(document.getElementById('monto').value),
+                tarjeta_id: parseInt(document.getElementById('tarjeta').value)
+            };
+            
+            fetch('/api/agregar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            }).then(r => r.json())
+            .then(d => {
+                alert('✅ Transacción agregada');
+                document.getElementById('monto').value = '';
+                document.getElementById('descripcion').value = '';
+                cargarSaldos();
+                cargarDeudas();
+                cargarResumen();
+            });
+        }
+
+        async function importarCSV() {
+            const tarjetaId = document.getElementById('csvTarjeta').value;
+            const fileInput = document.getElementById('csvFile');
+            
+            if (!tarjetaId) {
+                alert('⚠️ Selecciona una tarjeta');
+                return;
+            }
+            
+            if (!fileInput.files.length) {
+                alert('⚠️ Selecciona un archivo CSV');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('tarjeta_id', tarjetaId);
+            
+            fetch('/api/importar-csv', {
+                method: 'POST',
+                body: formData
+            }).then(r => r.json())
+            .then(d => {
+                if (d.ok) {
+                    alert(`✅ ${d.agregados} movimientos importados`);
+                    fileInput.value = '';
+                    document.getElementById('csvTarjeta').value = '';
+                    cargarSaldos();
+                    cargarDeudas();
+                    cargarResumen();
+                } else {
+                    alert(`❌ Error: ${d.error}`);
+                }
+            });
+        }
+
+        function cargarTransacciones() {
+            fetch('/api/transacciones')
+                .then(r => r.json())
+                .then(data => {
+                    const html = data.map(t => `
+                        <tr class="tr-${t.tipo.toLowerCase()}">
+                            <td>${t.fecha}</td>
+                            <td><span class="badge ${t.tipo.toLowerCase()}">${t.tipo}</span></td>
+                            <td>${t.categoria}</td>
+                            <td class="monto">S/ ${t.monto.toFixed(2)}</td>
+                            <td>
+                                <button class="btn-accion" onclick="abrirEdicion(${t.id}, '${t.fecha}', '${t.tipo}', '${t.categoria}', ${t.monto}, '${(t.descripcion || '').replace(/'/g, "\\'")}')">✏️</button>
+                                <button class="btn-accion" onclick="eliminarTransaccion(${t.id})">🗑️</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                    document.getElementById('tablaTransacciones').innerHTML = html;
+                });
+        }
+
+        function abrirEdicion(id, fecha, tipo, categoria, monto, descripcion) {
+            transaccionEnEdicion = id;
+            document.getElementById('editFecha').value = fecha;
+            document.getElementById('editTipo').value = tipo;
+            document.getElementById('editCategoria').value = categoria;
+            document.getElementById('editMonto').value = monto;
+            document.getElementById('editDescripcion').value = descripcion;
+            document.getElementById('modalEditar').classList.remove('hidden');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalEditar').classList.add('hidden');
+            transaccionEnEdicion = null;
+        }
+
+        function guardarEdicion() {
+            const data = {
+                fecha: document.getElementById('editFecha').value,
+                tipo: document.getElementById('editTipo').value,
+                categoria: document.getElementById('editCategoria').value,
+                descripcion: document.getElementById('editDescripcion').value,
+                monto: parseFloat(document.getElementById('editMonto').value)
+            };
+            
+            fetch(`/api/editar/${transaccionEnEdicion}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            }).then(r => r.json())
+            .then(d => {
+                alert('✅ Transacción actualizada');
+                cerrarModal();
+                cargarTransacciones();
+                cargarSaldos();
+                cargarDeudas();
+                cargarResumen();
+            });
+        }
+
+        function eliminarTransaccion(id) {
+            if (confirm('¿Estás seguro?')) {
+                fetch(`/api/eliminar/${id}`, {method: 'DELETE'})
+                    .then(r => r.json())
+                    .then(d => {
+                        alert('✅ Eliminada');
+                        cargarTransacciones();
+                        cargarSaldos();
+                        cargarDeudas();
+                        cargarResumen();
+                    });
+            }
+        }
+
+        function cargarGraficos() {
+            fetch('/api/grafico-categorias')
+                .then(r => r.json())
+                .then(data => {
+                    const trace = {
+                        labels: data.map(d => d.categoria),
+                        values: data.map(d => d.total),
+                        type: 'pie'
+                    };
+                    Plotly.newPlot('grafico-categorias', [trace], {title: '📊 Gastos por Categoría'});
+                });
+            
+            fetch('/api/grafico-tendencia')
+                .then(r => r.json())
+                .then(data => {
+                    const gastos = data.filter(d => d.tipo === 'GASTO');
+                    const ingresos = data.filter(d => d.tipo === 'INGRESO');
+                    
+                    const traceG = {
+                        x: gastos.map(d => d.mes),
+                        y: gastos.map(d => d.total),
+                        name: 'Gastos',
+                        type: 'scatter'
+                    };
+                    const traceI = {
+                        x: ingresos.map(d => d.mes),
+                        y: ingresos.map(d => d.total),
+                        name: 'Ingresos',
+                        type: 'scatter'
+                    };
+                    Plotly.newPlot('grafico-tendencia', [traceG, traceI], {title: '📈 Tendencia'});
+                });
+        }
+
+        cargarSaldos();
+        cargarDeudas();
+        cargarResumen();
+    </script>
+</body>
+</html>
